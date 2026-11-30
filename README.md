@@ -13,7 +13,7 @@ The repository also contains classical baselines, cross-domain tests, three cont
 Prerequisites: Python 3.12, `pip`, and approximately 3 GB of free space for the three local checkpoints. Training the RoBERTa models requires a CUDA GPU; evaluation and the demo can run on CPU. Docker is optional.
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/adembennjima/aspect-sentiment-project.git
 cd aspect-sentiment-project
 python3.12 -m venv .venv
 source .venv/bin/activate

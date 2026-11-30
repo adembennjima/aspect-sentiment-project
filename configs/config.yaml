@@ -1,0 +1,65 @@
+# Recorded configuration for the existing training scripts.
+# The scripts currently define these values in Python; this file documents the
+# reproducible settings and is not loaded by the training programs.
+project:
+  name: aspect-sentiment-explorer
+  seed: 42
+  domains: [laptop, restaurant]
+
+data:
+  processed_dir: data/processed
+  sentiment_rows: data/processed/aspect_sentiment_train.csv
+  sentiment_split_indices: data/processed/splits.json
+  extraction_train: data/processed/extraction_2014_train.jsonl
+  extraction_validation: data/processed/extraction_2014_validation.jsonl
+  implicit_train: data/processed/implicit_2016_train.jsonl
+  implicit_validation: data/processed/implicit_2016_validation.jsonl
+  official_tests:
+    laptop_2014: data/processed/semeval2014_laptop_test.jsonl
+    restaurant_2014: data/processed/semeval2014_restaurant_test.jsonl
+    restaurant_2016: data/processed/semeval2016_restaurant_test.jsonl
+
+models:
+  pretrained: FacebookAI/roberta-base
+  extraction:
+    script: models/advanced.py
+    output_dir: aspect_extractor
+    labels: [O, B-ASP, I-ASP]
+    epochs: 4
+    batch_size: 8
+    max_length: 160
+    learning_rate: 0.00002
+    selection_metric: validation_exact_span_f1
+  sentiment:
+    script: train_transformer.py
+    output_dir: best_model
+    labels: [conflict, negative, neutral, positive]
+    epochs: 4
+    train_batch_size: 8
+    validation_batch_size: 16
+    max_length: 160
+    learning_rate: 0.00002
+    gradient_clip_norm: 1.0
+    selection_metric: validation_macro_f1
+  implicit:
+    script: models/implicit_advanced.py
+    output_dir: implicit_transformer
+    epochs: 4
+    batch_size: 8
+    max_length: 160
+    learning_rate: 0.00002
+    positive_weight_cap: 20
+    validation_threshold_candidates: {start: 0.10, stop: 0.90, step: 0.05}
+    selected_threshold: 0.85
+    selection_metric: validation_tuple_f1
+
+evaluation:
+  sentiment: macro_f1_on_gold_aspects
+  extraction: exact_character_span_f1
+  pipeline: exact_span_and_polarity_tuple_f1
+  implicit: category_and_polarity_tuple_f1
+  bootstrap:
+    script: src/significance.py
+    seed: 42
+    repetitions: 5000
+    resampling_unit: domain_and_sentence_id

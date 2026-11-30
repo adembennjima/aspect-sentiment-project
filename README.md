@@ -30,7 +30,7 @@ unzip -o implicit_results.zip
 
 The archive commands apply if you have those locally generated archives. A fresh checkout can regenerate the checkpoints by running the training programs below on a CUDA GPU and copying their output directories back to the repository root.
 
-**Checkpoint availability:** the GitHub repository does not include model weights or a download link for them. To let another person run the demo immediately, provide them the three checkpoint archives separately with the submission. If you are the project author, create one archive from the repository root with `zip -0 -r model_checkpoints.zip best_model aspect_extractor implicit_transformer`, upload it to a file host, and add its actual download link here before final submission. Do not commit the large archive to Git. Without these weights, the included datasets, results and analysis notebooks remain inspectable, but the model demo requires retraining or the separate archives.
+**Checkpoint download:** the three trained-model archives are in the [ABSA model checkpoints folder on Google Drive](https://drive.google.com/drive/folders/1_KaQtCIvb2rxJdyq7Pwzo4nPRMnZVlmX?usp=sharing). Download `results.zip`, `extraction_results.zip`, and `implicit_results.zip` into the repository root, then run the three `unzip` commands above. The extracted folders are `best_model/`, `aspect_extractor/`, and `implicit_transformer/`. The repository excludes these large weights; do not commit the archives or model directories to Git. Without the checkpoints, the datasets, results, and analysis notebooks remain inspectable, but the model demo requires these downloads or retraining.
 
 ## Dataset
 

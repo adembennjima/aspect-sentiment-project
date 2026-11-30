@@ -1,0 +1,14 @@
+{
+  "method": "paired bootstrap resampling by domain and sentence ID",
+  "seed": 42,
+  "repetitions": 5000,
+  "aspect_rows": 906,
+  "sentence_groups": 527,
+  "baseline_macro_f1": 0.5147215043222529,
+  "transformer_macro_f1": 0.7384918380146048,
+  "difference": 0.22377033369235189,
+  "difference_95_percent_ci": [
+    0.1540124370107659,
+    0.28873793755066696
+  ]
+}

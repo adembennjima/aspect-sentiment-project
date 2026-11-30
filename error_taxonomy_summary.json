@@ -1,0 +1,11 @@
+{
+  "total_errors": 145,
+  "by_auto_category": {
+    "multiple_aspects": 44,
+    "negation_cue": 40,
+    "neutral_boundary": 24,
+    "conflict_label": 21,
+    "contrast_cue": 12,
+    "other_polarity_confusion": 4
+  }
+}

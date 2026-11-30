@@ -1,0 +1,20 @@
+{
+  "laptop": {
+    "sentences": 800,
+    "gold_aspect_sentiments": 654,
+    "predicted_aspect_sentiments": 631,
+    "precision": 0.6814580031695721,
+    "recall": 0.6574923547400612,
+    "f1": 0.6692607003891051,
+    "exact_sentence_accuracy": 0.74875
+  },
+  "restaurant": {
+    "sentences": 800,
+    "gold_aspect_sentiments": 1134,
+    "predicted_aspect_sentiments": 1153,
+    "precision": 0.7528187337380746,
+    "recall": 0.7654320987654321,
+    "f1": 0.7590730214254481,
+    "exact_sentence_accuracy": 0.7225
+  }
+}

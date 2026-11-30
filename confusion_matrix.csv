@@ -1,0 +1,5 @@
+true / predicted,conflict,negative,neutral,positive
+conflict,12,2,2,1
+negative,5,199,29,5
+neutral,3,33,116,14
+positive,8,10,33,434

@@ -1,0 +1,8 @@
+.venv/
+.git/
+__pycache__/
+data/
+best_model/
+aspect_extractor/
+implicit_transformer/
+*.zip

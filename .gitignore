@@ -1,0 +1,14 @@
+.venv/
+.DS_Store
+__pycache__/
+*.py[cod]
+
+best_model/
+aspect_extractor/
+implicit_transformer/
+*.zip
+
+data/raw/
+data/*.xml
+data/*.gold
+.streamlit/secrets.toml

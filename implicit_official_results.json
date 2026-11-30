@@ -1,0 +1,13 @@
+{
+  "test_sentences": 676,
+  "gold_implicit_opinions": 209,
+  "threshold": 0.5,
+  "precision": 0.29411764705882354,
+  "recall": 0.2631578947368421,
+  "f1": 0.27777777777777773,
+  "most_common_label_baseline_f1": 0.14011299435028246,
+  "unseen_test_labels": [
+    "DRINKS#STYLE_OPTIONS|positive",
+    "FOOD#STYLE_OPTIONS|neutral"
+  ]
+}

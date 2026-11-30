@@ -30,6 +30,8 @@ unzip -o implicit_results.zip
 
 The archive commands apply if you have those locally generated archives. A fresh checkout can regenerate the checkpoints by running the training programs below on a CUDA GPU and copying their output directories back to the repository root.
 
+**Checkpoint availability:** the GitHub repository does not include model weights or a download link for them. To let another person run the demo immediately, provide them the three checkpoint archives separately with the submission. If you are the project author, create one archive from the repository root with `zip -0 -r model_checkpoints.zip best_model aspect_extractor implicit_transformer`, upload it to a file host, and add its actual download link here before final submission. Do not commit the large archive to Git. Without these weights, the included datasets, results and analysis notebooks remain inspectable, but the model demo requires retraining or the separate archives.
+
 ## Dataset
 
 The project uses [SemEval-2014 Task 4](https://alt.qcri.org/semeval2014/task4/index.php?id=data-and-tools) English laptop and restaurant reviews for explicit aspect terms and sentiment, and [SemEval-2016 Task 5](https://alt.qcri.org/semeval2016/task5/) English restaurant reviews for category–polarity opinions with `NULL` targets. Download the official training and gold test XML files from the task pages and place them in the following locations:
@@ -70,6 +72,8 @@ The sentiment classifier uses `data/processed/aspect_sentiment_train.csv` and `d
 
 For explicit sentiment, the sentence classifier receives a pair `(aspect, marked sentence)`, where `[TARGET]` and `[/TARGET]` surround the annotated span. Training uses seed 42, four epochs, batch size 8, maximum sequence length 160, AdamW at `2e-5`, gradient clipping at 1.0, and selects the checkpoint with the best validation macro F1. The implicit classifier selects a threshold on its validation set; the saved threshold used on the official test is 0.85. See the corresponding training scripts for the remaining settings and checkpoint selection.
 
+`configs/config.yaml` records the settings of the existing scripts. The current training programs define their own constants and do not parse this YAML file; update both if you change a setting.
+
 ## Training
 
 Training scripts for the transformer checkpoints require CUDA. Run them from the repository root, for example in a Colab GPU runtime after uploading the required input data. Copy the saved checkpoint directories back before local evaluation.
@@ -83,6 +87,24 @@ python models/implicit_advanced.py
 ```
 
 `models/ablations.py` trains three independent sentiment variants on the same internal split: without target markers, without the aspect prefix, and with sentence-only input. `cross_domain_baseline.py` and `cross_domain_transformer.py` compare training on one 2014 domain with evaluation on the other. Model selection uses source-domain validation for the cross-domain experiments. The actual runs and metrics are preserved in `training_history.json`, `extraction_history.json`, `implicit_training_history.json`, `ablation_results.json`, and `cross_domain_results.json`.
+
+The shared launcher checks inputs without starting training, or starts one of the three existing GPU scripts:
+
+```bash
+python -m src.training extraction --check
+python -m src.training sentiment --check
+python -m src.training implicit --check
+# Omit --check to start the selected GPU training job.
+```
+
+For a small, CPU-only hyperparameter comparison of the **classical sentiment baseline** on the internal validation split, run `python models/hyperparameters.py`. The script tests unigram versus unigram-plus-bigram TF-IDF and logistic-regression `C` in {0.1, 1, 10}; it never accesses the internal or official test labels. Its recorded results are in `hyperparameter_results.json`:
+
+| TF-IDF n-grams | C=0.1 | C=1 | C=10 |
+| --- | ---: | ---: | ---: |
+| Unigrams | 0.387 | 0.397 | **0.419** |
+| Unigrams + bigrams | 0.395 | 0.396 | 0.417 |
+
+These are **validation macro F1** scores for six newly fitted classical baselines. The original final-test baseline and saved RoBERTa checkpoint were not changed; their scores in the evaluation table below come from a different split, so the numbers should not be compared directly.
 
 ## Evaluation
 
@@ -109,6 +131,8 @@ python -m src.significance
 | Complete explicit pipeline, 2014 restaurant official test | — | **0.759** | Exact sentence accuracy 0.723 |
 
 The paired bootstrap for gold-aspect sentiment resamples 527 sentence groups (906 aspect rows): macro F1 improvement over the TF-IDF baseline is **0.224**, with a 95% bootstrap interval of **[0.154, 0.289]**. This interval is for the internal sentiment test comparison, not the official end-to-end pipeline.
+
+The application shows explicit predictions together with possible implicit restaurant category opinions. The official 2014 explicit tests support exact `(start, end, polarity)` end-to-end scoring, while the 2016 `NULL` test supports category–polarity scoring. A combined cross-year metric is not reported because the annotation schemas and test sentences differ.
 
 | Sentiment input, same validation split | Best macro F1 |
 | --- | ---: |
@@ -159,26 +183,32 @@ aspect-sentiment-project/
 ├── Dockerfile
 ├── requirements.txt
 ├── README.md
+├── report.pdf                     # Technical report
+├── configs/config.yaml            # Recorded hyperparameters and data paths
+├── notebooks/                     # Reproducible exploration and result analysis
 ├── data/
 │   ├── raw/semeval2014/          # Official 2014 XML
 │   ├── raw/semeval2016/          # Official 2016 XML
 │   ├── processed/                # Converted JSONL, CSV, split indices
 │   └── scripts/                  # Split builders
-├── models/                       # Classical and transformer training scripts
-├── src/                          # Preprocessing, evaluation, and inference
+├── models/                       # Training, baselines, utilities and tuning comparison
+├── src/                          # Preprocessing, training launcher, evaluation and inference
 ├── tests/test_model.py           # Data, metrics, and forward-pass checks
 ├── best_model/                    # Local sentiment checkpoint (separate artifact)
 ├── aspect_extractor/              # Local extraction checkpoint (separate artifact)
 ├── implicit_transformer/         # Local implicit checkpoint (separate artifact)
 ├── error_analysis_evidence.md
+├── hyperparameter_results.json
 └── *_results.json                # Recorded experiments
 ```
 
-Run the four checks with:
+Run the checks with:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+The saved-checkpoint forward-pass check is skipped when the optional `best_model/` directory is absent from a fresh clone. A small four-label RoBERTa forward-pass check, the data checks and the recorded-metric check still run. With the checkpoint installed, the saved-model check runs as well.
 
 ## Limitations and future work
 

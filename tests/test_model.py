@@ -5,7 +5,11 @@ from pathlib import Path
 
 import torch
 from sklearn.metrics import f1_score
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
+from transformers import (
+    AutoModelForSequenceClassification,
+    AutoTokenizer,
+    RobertaConfig,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,6 +17,8 @@ LABELS = ["conflict", "negative", "neutral", "positive"]
 
 
 class ProjectTests(unittest.TestCase):
+    """Check saved data and lightweight forward passes for the project."""
+
     def test_aspect_offsets(self):
         path = ROOT / "data/processed/aspect_sentiment_train.csv"
         with path.open(newline="", encoding="utf-8") as file:
@@ -63,6 +69,22 @@ class ProjectTests(unittest.TestCase):
             delta=0.005,
         )
 
+    def test_small_model_forward_pass_without_checkpoint(self):
+        """Exercise the four-label model interface on a fresh Git clone."""
+        config = RobertaConfig(
+            vocab_size=100, hidden_size=32, intermediate_size=64,
+            num_hidden_layers=1, num_attention_heads=4, num_labels=4,
+        )
+        model = AutoModelForSequenceClassification.from_config(config).eval()
+        with torch.inference_mode():
+            logits = model(input_ids=torch.tensor([[0, 5, 7, 2]])).logits
+        self.assertEqual(tuple(logits.shape), (1, 4))
+        self.assertTrue(torch.isfinite(logits).all().item())
+
+    @unittest.skipUnless(
+        (ROOT / "best_model/model.safetensors").is_file(),
+        "optional trained checkpoint is not included in the Git repository",
+    )
     def test_saved_model_forward_pass(self):
         model_dir = ROOT / "best_model"
         tokenizer = AutoTokenizer.from_pretrained(model_dir, local_files_only=True)

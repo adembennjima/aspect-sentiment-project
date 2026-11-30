@@ -1,0 +1,76 @@
+{
+  "split": "2014 internal validation (gold aspects)",
+  "train_rows": 4223,
+  "validation_rows": 922,
+  "fixed_settings": {
+    "min_df": 2,
+    "class_weight": "balanced",
+    "max_iter": 1000,
+    "random_state": 42
+  },
+  "candidates": [
+    {
+      "ngram_range": [
+        1,
+        1
+      ],
+      "C": 0.1,
+      "validation_macro_f1": 0.3874174338247741,
+      "validation_accuracy": 0.5520607375271149
+    },
+    {
+      "ngram_range": [
+        1,
+        1
+      ],
+      "C": 1.0,
+      "validation_macro_f1": 0.3971116163856847,
+      "validation_accuracy": 0.5943600867678959
+    },
+    {
+      "ngram_range": [
+        1,
+        1
+      ],
+      "C": 10.0,
+      "validation_macro_f1": 0.4193805900453989,
+      "validation_accuracy": 0.6193058568329718
+    },
+    {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "C": 0.1,
+      "validation_macro_f1": 0.3946678686499391,
+      "validation_accuracy": 0.5737527114967462
+    },
+    {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "C": 1.0,
+      "validation_macro_f1": 0.3963397307732327,
+      "validation_accuracy": 0.6095444685466378
+    },
+    {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "C": 10.0,
+      "validation_macro_f1": 0.41691265937976096,
+      "validation_accuracy": 0.6366594360086768
+    }
+  ],
+  "best_by_validation_macro_f1": {
+    "ngram_range": [
+      1,
+      1
+    ],
+    "C": 10.0,
+    "validation_macro_f1": 0.4193805900453989,
+    "validation_accuracy": 0.6193058568329718
+  }
+}
